@@ -22,10 +22,12 @@ load_dotenv()
 logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s: %(message)s", level=logging.INFO)
 log = logging.getLogger("movie-bot")
 
+log.info("bot.py loading...")
 POLL_SECONDS = int(os.getenv("POLL_SECONDS", "300"))
 MAX_SUBS_PER_USER = int(os.getenv("MAX_SUBS_PER_USER", "100"))
 PAGE_SIZE = 8
 catalog = build_catalog()
+log.info("Loaded %d cinemas; sources: %s", len(catalog.cinemas), ", ".join(catalog.providers))
 
 SESSION_CALLBACKS = ("mt:", "mp:", "mnext", "a:", "c:", "all", "areas", "usual", "mback", "done")
 
@@ -427,8 +429,15 @@ async def self_ping(context: ContextTypes.DEFAULT_TYPE):
 
 # ----------------------------- main ---------------------------------------- #
 def main():
-    db.init_db()
-    start_health_server()
+    log.info("Starting up")
+    start_health_server()  # first, so Render sees an open port even if a later step is slow
+    log.info("Connecting to the database...")
+    try:
+        db.init_db()
+    except Exception:
+        log.exception("Could not use the database. Check DATABASE_URL in Render > Environment "
+                      "(it must be the full string copied with Neon's Copy button).")
+        raise SystemExit(1)
     app = Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).build()
     app.add_handler(CommandHandler(["start", "help"], start))
     app.add_handler(CommandHandler("track", track))

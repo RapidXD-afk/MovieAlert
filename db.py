@@ -131,11 +131,16 @@ class PostgresStore:
 
     def _connect(self):
         import psycopg
+        from urllib.parse import urlsplit
+
+        log.info("Connecting to Postgres at %s ...", urlsplit(self.url).hostname)
 
         # prepare_threshold=None: no server-side prepared statements, so this also works through
         # Neon's pooled (PgBouncer) endpoint.
-        return psycopg.connect(self.url, autocommit=True, connect_timeout=15, prepare_threshold=None,
+        conn = psycopg.connect(self.url, autocommit=True, connect_timeout=10, prepare_threshold=None,
                                client_encoding="utf8")
+        log.info("Connected to Postgres")
+        return conn
 
     def _run(self, sql, params=(), fetch=False):
         import psycopg
