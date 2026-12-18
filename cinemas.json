@@ -1,0 +1,565 @@
+[
+  {
+    "id": "king-s-delhi-pvr-directors-cut-ambience-mall",
+    "name": "King's Delhi PVR Directors Cut Ambience Mall",
+    "area": "Delhi",
+    "match": [
+      "king",
+      "s",
+      "delhi",
+      "directors",
+      "cut",
+      "ambience",
+      "mall"
+    ]
+  },
+  {
+    "id": "king-s-ghaziabad-opulent",
+    "name": "King's GHAZIABAD OPULENT",
+    "area": "Delhi",
+    "match": [
+      "opulent",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-gurugram-pepsi-pvr-ambience",
+    "name": "King's Gurugram Pepsi PVR Ambience",
+    "area": "Delhi",
+    "match": [
+      "king",
+      "s",
+      "gurugram",
+      "pepsi",
+      "ambience"
+    ]
+  },
+  {
+    "id": "king-s-gurugram-pvr-directors-cut-ambience-mall",
+    "name": "King's Gurugram: PVR Directors Cut Ambience Mall",
+    "area": "Delhi",
+    "match": [
+      "king",
+      "s",
+      "gurugram",
+      "directors",
+      "cut",
+      "ambience",
+      "mall"
+    ]
+  },
+  {
+    "id": "king-s-hdfc-millennia-pvr-mgf-gurugram",
+    "name": "King's HDFC Millennia PVR: MGF,  Gurugram",
+    "area": "Delhi",
+    "match": [
+      "millennia",
+      "hdfc"
+    ]
+  },
+  {
+    "id": "king-s-inox-aipl-joy-street-mall-gurugram",
+    "name": "King's INOX AIPL Joy Street Mall Gurugram",
+    "area": "Delhi",
+    "match": [
+      "street",
+      "aipl"
+    ]
+  },
+  {
+    "id": "king-s-inox-ardee-mall-gurugram",
+    "name": "King's INOX Ardee Mall, Gurugram",
+    "area": "Delhi",
+    "match": [
+      "ardee",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-inox-coca-cola-imax-paras-nehru-place-delhi",
+    "name": "King's INOX COCA-COLA IMAX Paras, Nehru Place, Delhi",
+    "area": "Delhi",
+    "match": [
+      "paras",
+      "coca"
+    ]
+  },
+  {
+    "id": "king-s-inox-crown-interiorz-mall-faridabad",
+    "name": "King's INOX Crown Interiorz Mall, Faridabad",
+    "area": "Delhi",
+    "match": [
+      "interiorz",
+      "crown"
+    ]
+  },
+  {
+    "id": "king-s-inox-ef3-mall-mathura-road-faridabad",
+    "name": "King's INOX EF3 Mall,Mathura Road Faridabad",
+    "area": "Delhi",
+    "match": [
+      "mathura",
+      "road"
+    ]
+  },
+  {
+    "id": "king-s-inox-iris-broadway-gurugram",
+    "name": "King's INOX IRIS Broadway Gurugram",
+    "area": "Delhi",
+    "match": [
+      "broadway",
+      "iris"
+    ]
+  },
+  {
+    "id": "king-s-inox-insignia-at-epicuria-nehru-place-delhi",
+    "name": "King's INOX Insignia At Epicuria,Nehru Place Delhi",
+    "area": "Delhi",
+    "match": [
+      "epicuria",
+      "insignia"
+    ]
+  },
+  {
+    "id": "king-s-inox-insignia-at-rcube-monad-mall-delhi",
+    "name": "King's INOX Insignia At RCube Monad Mall Delhi",
+    "area": "Delhi",
+    "match": [
+      "rcube",
+      "monad"
+    ]
+  },
+  {
+    "id": "king-s-inox-janak-place-delhi",
+    "name": "King's INOX Janak Place Delhi",
+    "area": "Delhi",
+    "match": [
+      "janak",
+      "place"
+    ]
+  },
+  {
+    "id": "king-s-inox-nehru-place-delhi",
+    "name": "King's INOX Nehru Place Delhi",
+    "area": "Delhi",
+    "match": [
+      "king",
+      "s",
+      "nehru",
+      "place",
+      "delhi"
+    ]
+  },
+  {
+    "id": "king-s-inox-odeon-connaught-place-delhi",
+    "name": "King's INOX Odeon,Connaught Place Delhi",
+    "area": "Delhi",
+    "match": [
+      "odeon",
+      "connaught"
+    ]
+  },
+  {
+    "id": "king-s-inox-omaxe-connaught-place-mall-greater-noi",
+    "name": "King's INOX Omaxe Connaught Place Mall Greater Noida",
+    "area": "Delhi",
+    "match": [
+      "omaxe",
+      "connaught"
+    ]
+  },
+  {
+    "id": "king-s-inox-pacific-mall-jasola-delhi",
+    "name": "King's INOX Pacific Mall, Jasola Delhi",
+    "area": "Delhi",
+    "match": [
+      "jasola",
+      "pacific"
+    ]
+  },
+  {
+    "id": "king-s-inox-patel-nagar-delhi",
+    "name": "King's INOX Patel Nagar Delhi",
+    "area": "Delhi",
+    "match": [
+      "patel",
+      "nagar"
+    ]
+  },
+  {
+    "id": "king-s-inox-sapphire-83-gurugram",
+    "name": "King's INOX Sapphire 83 Gurugram",
+    "area": "Delhi",
+    "match": [
+      "king",
+      "s",
+      "sapphire",
+      "83",
+      "gurugram"
+    ]
+  },
+  {
+    "id": "king-s-inox-sapphire-90-mall-gurugram",
+    "name": "King's INOX Sapphire 90 Mall, Gurugram",
+    "area": "Delhi",
+    "match": [
+      "king",
+      "s",
+      "sapphire",
+      "90",
+      "mall",
+      "gurugram"
+    ]
+  },
+  {
+    "id": "king-s-inox-shipra-mall-ghaziabad",
+    "name": "King's INOX Shipra Mall Ghaziabad",
+    "area": "Delhi",
+    "match": [
+      "shipra",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-inox-vishal-mall-rajouri-garden-delhi",
+    "name": "King's INOX Vishal Mall, Rajouri Garden Delhi",
+    "area": "Delhi",
+    "match": [
+      "rajouri",
+      "vishal"
+    ]
+  },
+  {
+    "id": "king-s-inox-world-mark-gurugram",
+    "name": "King's INOX World Mark, Gurugram",
+    "area": "Delhi",
+    "match": [
+      "world",
+      "mark"
+    ]
+  },
+  {
+    "id": "king-s-noida-pvr-directors-cut-dlf-mall-of-india",
+    "name": "King's Noida: PVR Directors Cut, DLF Mall of India",
+    "area": "Delhi",
+    "match": [
+      "king",
+      "s",
+      "noida",
+      "directors",
+      "cut",
+      "dlf",
+      "mall",
+      "of",
+      "india"
+    ]
+  },
+  {
+    "id": "king-s-pvr-3cs-lajpat-nagar-delhi",
+    "name": "King's PVR 3CS Lajpat Nagar Delhi",
+    "area": "Delhi",
+    "match": [
+      "lajpat",
+      "3cs"
+    ]
+  },
+  {
+    "id": "king-s-pvr-anupam-saket-delhi",
+    "name": "King's PVR Anupam Saket Delhi",
+    "area": "Delhi",
+    "match": [
+      "anupam",
+      "saket"
+    ]
+  },
+  {
+    "id": "king-s-pvr-cinemagic-unity-one-elegante-nsp-pitamp",
+    "name": "King's PVR Cinemagic, Unity One Elegante, NSP, Pitampura",
+    "area": "Delhi",
+    "match": [
+      "cinemagic",
+      "pitampura"
+    ]
+  },
+  {
+    "id": "king-s-pvr-city-centre-gurugram",
+    "name": "King's PVR City Centre Gurugram",
+    "area": "Delhi",
+    "match": [
+      "king",
+      "s",
+      "city",
+      "centre",
+      "gurugram"
+    ]
+  },
+  {
+    "id": "king-s-pvr-dlf-summit-plaza-gurugram",
+    "name": "King's PVR DLF Summit Plaza Gurugram",
+    "area": "Delhi",
+    "match": [
+      "summit",
+      "dlf"
+    ]
+  },
+  {
+    "id": "king-s-pvr-ecx-chanakyapuri-delhi",
+    "name": "King's PVR ECX Chanakyapuri Delhi",
+    "area": "Delhi",
+    "match": [
+      "chanakyapuri",
+      "ecx"
+    ]
+  },
+  {
+    "id": "king-s-pvr-edm-ghaziabad",
+    "name": "King's PVR Edm Ghaziabad",
+    "area": "Delhi",
+    "match": [
+      "edm",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-pvr-elan-mercado-sec-80-gurugram",
+    "name": "King's PVR Elan Mercado, Sec 80, Gurugram",
+    "area": "Delhi",
+    "match": [
+      "mercado",
+      "elan"
+    ]
+  },
+  {
+    "id": "king-s-pvr-elan-miracle-sec-84-gurugram",
+    "name": "King's PVR Elan Miracle, Sec 84, Gurugram",
+    "area": "Delhi",
+    "match": [
+      "miracle",
+      "elan"
+    ]
+  },
+  {
+    "id": "king-s-pvr-elan-town-centre-sec-67-gurugram",
+    "name": "King's PVR Elan Town Centre, Sec 67, Gurugram",
+    "area": "Delhi",
+    "match": [
+      "town",
+      "centre"
+    ]
+  },
+  {
+    "id": "king-s-pvr-gaur-city-greater-noida",
+    "name": "King's PVR Gaur City Greater Noida",
+    "area": "Delhi",
+    "match": [
+      "gaur",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-pvr-imax-with-laser-priya-delhi",
+    "name": "King's PVR IMAX with Laser - Priya Delhi",
+    "area": "Delhi",
+    "match": [
+      "laser",
+      "priya"
+    ]
+  },
+  {
+    "id": "king-s-pvr-mahagun-ghaziabad",
+    "name": "King's PVR Mahagun Ghaziabad",
+    "area": "Delhi",
+    "match": [
+      "mahagun",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-pvr-mega-mall-gurugram",
+    "name": "King's PVR Mega Mall Gurugram",
+    "area": "Delhi",
+    "match": [
+      "mega",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-pvr-midtown-moti-nagar-delhi",
+    "name": "King's PVR Midtown Moti Nagar Delhi",
+    "area": "Delhi",
+    "match": [
+      "midtown",
+      "moti"
+    ]
+  },
+  {
+    "id": "king-s-pvr-naraina-delhi",
+    "name": "King's PVR Naraina Delhi",
+    "area": "Delhi",
+    "match": [
+      "naraina",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-pvr-pacific-d21-dwarka",
+    "name": "King's PVR Pacific D21 Dwarka",
+    "area": "Delhi",
+    "match": [
+      "d21",
+      "dwarka"
+    ]
+  },
+  {
+    "id": "king-s-pvr-pacific-mall-the-mall-of-faridabad-nit",
+    "name": "King's PVR Pacific Mall (The Mall of Faridabad NIT)",
+    "area": "Delhi",
+    "match": [
+      "nit",
+      "pacific"
+    ]
+  },
+  {
+    "id": "king-s-pvr-pacific-subhash-nagar-delhi",
+    "name": "King's PVR Pacific Subhash Nagar Delhi",
+    "area": "Delhi",
+    "match": [
+      "subhash",
+      "pacific"
+    ]
+  },
+  {
+    "id": "king-s-pvr-pebble-downtown-sec-12-faridabad",
+    "name": "King's PVR Pebble Downtown Sec-12, Faridabad",
+    "area": "Delhi",
+    "match": [
+      "downtown",
+      "pebble"
+    ]
+  },
+  {
+    "id": "king-s-pvr-piyush-mahendra-faridabad",
+    "name": "King's PVR Piyush Mahendra Faridabad",
+    "area": "Delhi",
+    "match": [
+      "mahendra",
+      "piyush"
+    ]
+  },
+  {
+    "id": "king-s-pvr-plaza-cp-delhi",
+    "name": "King's PVR Plaza-CP, Delhi",
+    "area": "Delhi",
+    "match": [
+      "king",
+      "s",
+      "plaza",
+      "cp",
+      "delhi"
+    ]
+  },
+  {
+    "id": "king-s-pvr-prashant-vihar-delhi",
+    "name": "King's PVR Prashant Vihar Delhi",
+    "area": "Delhi",
+    "match": [
+      "prashant",
+      "vihar"
+    ]
+  },
+  {
+    "id": "king-s-pvr-promenade-vasant-kunj-delhi",
+    "name": "King's PVR Promenade Vasant Kunj Delhi",
+    "area": "Delhi",
+    "match": [
+      "promenade",
+      "vasant"
+    ]
+  },
+  {
+    "id": "king-s-pvr-rivoli-delhi",
+    "name": "King's PVR Rivoli Delhi",
+    "area": "Delhi",
+    "match": [
+      "rivoli",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-pvr-sangam-delhi",
+    "name": "King's PVR Sangam Delhi",
+    "area": "Delhi",
+    "match": [
+      "sangam",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-pvr-select-city-walk-delhi",
+    "name": "King's PVR Select City Walk Delhi",
+    "area": "Delhi",
+    "match": [
+      "select",
+      "walk"
+    ]
+  },
+  {
+    "id": "king-s-pvr-shalimar-bagh-delhi",
+    "name": "King's PVR Shalimar Bagh Delhi",
+    "area": "Delhi",
+    "match": [
+      "shalimar",
+      "bagh"
+    ]
+  },
+  {
+    "id": "king-s-pvr-superplex-logix-noida",
+    "name": "King's PVR Superplex Logix Noida",
+    "area": "Delhi",
+    "match": [
+      "logix",
+      "superplex"
+    ]
+  },
+  {
+    "id": "king-s-pvr-superplex-mall-of-india-noida",
+    "name": "King's PVR Superplex Mall Of India Noida",
+    "area": "Delhi",
+    "match": [
+      "king",
+      "s",
+      "superplex",
+      "mall",
+      "of",
+      "india",
+      "noida"
+    ]
+  },
+  {
+    "id": "king-s-pvr-vvip-ghaziabad",
+    "name": "King's PVR VVIP Ghaziabad",
+    "area": "Delhi",
+    "match": [
+      "vvip",
+      "king"
+    ]
+  },
+  {
+    "id": "king-s-pvr-vegas-dwarka",
+    "name": "King's PVR Vegas Dwarka",
+    "area": "Delhi",
+    "match": [
+      "vegas",
+      "dwarka"
+    ]
+  },
+  {
+    "id": "king-s-pvr-vikaspuri-delhi",
+    "name": "King's PVR Vikaspuri Delhi",
+    "area": "Delhi",
+    "match": [
+      "vikaspuri",
+      "king"
+    ]
+  }
+]

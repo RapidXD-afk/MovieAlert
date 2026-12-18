@@ -1,0 +1,21 @@
+[
+  {
+    "id": "pvr-ambience-gurugram",
+    "name": "PVR Ambience, Gurugram",
+    "area": "Gurugram",
+    "match": ["ambience"]
+  },
+  {
+    "id": "inox-ardee-gurugram",
+    "name": "INOX Ardee Mall, Gurugram",
+    "area": "Gurugram",
+    "match": ["ardee"]
+  },
+  {
+    "id": "pvr-select-citywalk-saket",
+    "name": "PVR Select Citywalk, Saket",
+    "area": "Delhi",
+    "match": ["citywalk"],
+    "match_by_source": { "district": ["citywalk", "saket"] }
+  }
+]

@@ -1,0 +1,25 @@
+# Render Blueprint: free web service (Singapore is the closest region to Delhi).
+# Secrets marked sync:false are asked for in the Render dashboard, never stored in git.
+services:
+  - type: web
+    name: delhi-ticket-alert-bot
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_CHAT_ID
+        sync: false
+      # PVR and District first; add ",bms" once /sources shows it is not blocked from Render.
+      - key: PROVIDERS
+        value: pvr,district
+      - key: CINEMAS_FILE
+        value: cinemas.json
