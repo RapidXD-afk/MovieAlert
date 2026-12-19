@@ -5,7 +5,7 @@ import logging
 import os
 import time
 
-from models import AREAS, Cinema, Movie, ShowDay, slugify, sort_times
+from models import AREAS, Cinema, Movie, ShowDay, merge_formats, slugify, sort_times
 from providers.base import Provider
 
 log = logging.getLogger("catalog")
@@ -96,6 +96,7 @@ class Catalog:
                         slot[d].times = sort_times(slot[d].times + sd.times)
                         for t, u in sd.time_urls.items():
                             slot[d].time_urls.setdefault(t, u)
+                        merge_formats(slot[d].formats, sd.formats)
                     else:
                         slot[d] = sd
         return merged
@@ -133,8 +134,9 @@ class Catalog:
                         slot[pname].times = sort_times(slot[pname].times + sd.times)
                         for t, u in sd.time_urls.items():
                             slot[pname].time_urls.setdefault(t, u)
+                        merge_formats(slot[pname].formats, sd.formats)
                     else:
-                        slot[pname] = ShowDay(list(sd.times), sd.url, dict(sd.time_urls))
+                        slot[pname] = ShowDay(list(sd.times), sd.url, dict(sd.time_urls), dict(sd.formats))
         return out
 
     def status_lines(self) -> list[str]:

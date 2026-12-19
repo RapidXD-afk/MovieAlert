@@ -17,6 +17,7 @@ from telegram.ext import Application, CallbackQueryHandler, CommandHandler, Cont
 
 import db
 from catalog import AREAS, build_catalog
+from models import ShowDay, show_is_past
 
 load_dotenv()
 logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s: %(message)s", level=logging.INFO)
@@ -25,6 +26,8 @@ log = logging.getLogger("movie-bot")
 log.info("bot.py loading...")
 POLL_SECONDS = int(os.getenv("POLL_SECONDS", "300"))
 MAX_SUBS_PER_USER = int(os.getenv("MAX_SUBS_PER_USER", "100"))
+# Also alert when showtimes are ADDED to a date you were already told about (set to 0 to turn off).
+NEW_SHOW_ALERTS = os.getenv("ALERT_NEW_SHOWS", "1").strip() != "0"
 PAGE_SIZE = 8
 catalog = build_catalog()
 log.info("Loaded %d cinemas; sources: %s", len(catalog.cinemas), ", ".join(catalog.providers))
@@ -42,12 +45,35 @@ def pretty_date(iso: str) -> str:
     return f"{d.strftime('%a')}, {d.day} {d.strftime('%b')}"
 
 
+def time_groups(sd) -> list[tuple[str, str]]:
+    """Showtimes grouped by format -> [(format label, times as HTML)].
+
+    The label is '' when the day is one plain list (all 2D, or the format is unknown). Each time links
+    straight to that show when the source gives a deep link."""
+    def one(t):
+        return f'<a href="{esc(sd.time_urls[t])}">{esc(t)}</a>' if t in sd.time_urls else esc(t)
+
+    formats = getattr(sd, "formats", None) or {}
+    groups: dict[str, list[str]] = {}
+    for t in sd.times:
+        groups.setdefault(formats.get(t, ""), []).append(t)
+    plain = ("", "2D")
+    if len(groups) == 1 and next(iter(groups)).strip().upper() in plain:
+        return [("", ", ".join(one(t) for t in sd.times))]
+    order = {label: i for i, label in enumerate(groups)}
+    return [(label or "Standard", ", ".join(one(t) for t in groups[label]))
+            for label in sorted(groups, key=lambda l: (l.strip().upper() not in plain, order[l]))]
+
+
+def source_lines(label: str, tag: str, sd) -> list[str]:
+    """Two lines for one source on one date: its (linked) name, then the showtimes, one format per line."""
+    rows = [f"<b>{esc(fmt)}</b>: {times}" if fmt else times for fmt, times in time_groups(sd)]
+    return [f'▸ <a href="{esc(sd.url)}">{esc(label)}</a>{tag}', "<blockquote>" + "\n".join(rows) + "</blockquote>"]
+
+
 def times_html(sd) -> str:
-    """Showtimes; each one links straight to that show when the source gives a deep link."""
-    return ", ".join(
-        f'<a href="{esc(sd.time_urls[t])}">{esc(t)}</a>' if t in sd.time_urls else esc(t)
-        for t in sd.times
-    )
+    """The same grouping on a single line (used where space is tight)."""
+    return " · ".join(f"<b>{esc(label)}</b>: {times}" if label else times for label, times in time_groups(sd))
 
 
 async def safe_edit(query, text, markup=None):
@@ -59,6 +85,27 @@ async def safe_edit(query, text, markup=None):
 
 
 # ----------------------------- commands ------------------------------------ #
+async def rawsession(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Owner-only: show one raw District session, to check which field carries the show format."""
+    admin = os.getenv("ADMIN_CHAT_ID", "").strip()
+    if not admin or str(update.effective_user.id) != admin:
+        return
+    provider = catalog.providers.get("district")
+    subs = db.user_subscriptions(update.effective_user.id)
+    movie = catalog.movies.get(subs[0]["movie_id"]) if subs else None
+    ids = movie.source_ids.get("district") if movie else None
+    if not provider or not ids:
+        await update.message.reply_text("Track a movie that District lists first (/track), "
+                                        "and make sure 'district' is in PROVIDERS.")
+        return
+    cinema = catalog.cinemas.get(subs[0]["cinema_id"])
+    try:
+        text = await provider.debug_sample(ids[0], cinema.area if cinema else "Delhi")
+    except Exception as e:  # noqa: BLE001
+        text = f"Failed: {e!r}"
+    await update.message.reply_text(f"<pre>{esc(text[:3500])}</pre>", parse_mode="HTML")
+
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "🎬 <b>Movie Ticket Alerts - Delhi NCR</b>\n\n"
@@ -272,9 +319,14 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 # ----------------------------- alerts -------------------------------------- #
-async def send_blocks(context, uid, movie, blocks):
-    """blocks: [(html_text, [(cinema_id, date, source), ...])]; splits to fit Telegram's 4096 limit."""
-    header = f"🎟 <b>Tickets are LIVE!</b>\n🎬 <b>{esc(movie.title)}</b>\n\n"
+DIVIDER = "━" * 14
+
+
+async def send_blocks(context, uid, movie, blocks, added=False):
+    """blocks: [(html_text, [(cinema_id, date, source, times), ...])]; splits to fit Telegram's 4096 limit.
+    added=True is the "new showtimes on a date you were already alerted for" variant."""
+    title = "🆕 <b>New shows added!</b>" if added else "🎟 <b>Tickets are LIVE!</b>"
+    header = f"{title}\n🎬 <b>{esc(movie.title)}</b>\n\n"
     chunks, cur, size = [], [], len(header)
     for text, keys in blocks:
         if cur and size + len(text) + 2 > 3800:
@@ -299,8 +351,8 @@ async def send_blocks(context, uid, movie, blocks):
             log.exception("send failed to %s", uid)
             return  # not marked as notified -> retried next cycle
         for _, keys in chunk:
-            for cid, d, src in keys:
-                db.mark_notified(uid, movie.id, cid, d, src)
+            for cid, d, src, times in keys:
+                db.mark_notified(uid, movie.id, cid, d, src, times)
 
 
 async def poll(context: ContextTypes.DEFAULT_TYPE):
@@ -331,27 +383,59 @@ async def poll(context: ContextTypes.DEFAULT_TYPE):
             cinemas_by_user[s["user_id"]].append(s["cinema_id"])
 
         for uid, cids in cinemas_by_user.items():
-            blocks = []
+            live_blocks, added_blocks = [], []
             for cid in cids:
                 cinema = catalog.cinemas.get(cid)
                 if not cinema:
                     continue
-                lines, keys = [], []
+                head = f"{DIVIDER}\n📍 <b>{esc(cinema.name.upper())}</b>\n{DIVIDER}\n"
+                live_lines, live_keys, add_lines, add_keys = [], [], [], []
                 for d, by_src in sorted(live.get(cid, {}).items()):
                     fresh = [src for src in by_src if not db.was_notified(uid, movie_id, cid, d, src)]
-                    if not fresh:
+                    if fresh:
+                        # a date (or a whole source) opens for the first time: full listing
+                        partial = len(fresh) < len(by_src)  # some sources were already alerted
+                        if live_lines:
+                            live_lines.append("")
+                        live_lines.append(f"📅 <b>{pretty_date(d)}</b>")
+                        for src, sd in by_src.items():
+                            tag = " 🆕" if partial and src in fresh else ""
+                            live_lines += source_lines(catalog.providers[src].label, tag, sd)
+                            live_keys.append((cid, d, src, list(sd.times)))
                         continue
-                    partial = len(fresh) < len(by_src)  # some sources were already alerted
-                    lines.append(f"📅 <b>{pretty_date(d)}</b>")
+                    if not NEW_SHOW_ALERTS:
+                        continue
+                    # date already alerted: only tell about showtimes added since
+                    day_lines = []
                     for src, sd in by_src.items():
-                        label = esc(catalog.providers[src].label)
-                        tag = " 🆕" if partial and src in fresh else ""
-                        lines.append(f'• <a href="{esc(sd.url)}">{label}</a>{tag} - {times_html(sd)}')
-                    keys += [(cid, d, src) for src in fresh]
-                if lines:
-                    blocks.append(("\n".join([f"📍 <b>{esc(cinema.name)}</b>"] + lines), keys))
-            if blocks:
-                await send_blocks(context, uid, movie, blocks)
+                        seen = db.seen_times(uid, movie_id, cid, d, src)
+                        if seen is None:  # saved by an older version: adopt what is listed now, silently
+                            db.mark_notified(uid, movie_id, cid, d, src, sd.times)
+                            continue
+                        new = [t for t in sd.times if t not in seen]
+                        upcoming = [t for t in new if not show_is_past(d, t)]
+                        if new and not upcoming:  # only shows that already started: just remember them
+                            db.mark_notified(uid, movie_id, cid, d, src, new)
+                        if not upcoming:
+                            continue
+                        only_new = ShowDay(upcoming, sd.url,
+                                           {t: u for t, u in sd.time_urls.items() if t in upcoming},
+                                           {t: f for t, f in sd.formats.items() if t in upcoming})
+                        day_lines += source_lines(catalog.providers[src].label, "", only_new)
+                        add_keys.append((cid, d, src, new))
+                    if day_lines:
+                        if add_lines:
+                            add_lines.append("")
+                        add_lines.append(f"📅 <b>{pretty_date(d)}</b>")
+                        add_lines += day_lines
+                if live_lines:
+                    live_blocks.append((head + "\n".join(live_lines), live_keys))
+                if add_lines:
+                    added_blocks.append((head + "\n".join(add_lines), add_keys))
+            if live_blocks:
+                await send_blocks(context, uid, movie, live_blocks)
+            if added_blocks:
+                await send_blocks(context, uid, movie, added_blocks, added=True)
         await asyncio.sleep(1)  # be gentle between upstream requests
     await notify_admin(context)
 
@@ -443,6 +527,7 @@ def main():
     app.add_handler(CommandHandler("track", track))
     app.add_handler(CommandHandler("mytracks", mytracks))
     app.add_handler(CommandHandler("sources", sources))
+    app.add_handler(CommandHandler("rawsession", rawsession))
     app.add_handler(CallbackQueryHandler(on_callback))
     app.job_queue.run_repeating(poll, interval=POLL_SECONDS, first=10)
     if os.getenv("RENDER_EXTERNAL_URL"):

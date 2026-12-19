@@ -41,6 +41,26 @@ def slugify(title: str) -> str:
     return s or hashlib.md5((title or "").encode()).hexdigest()[:10]
 
 
+def show_is_past(date_iso: str, time_str: str) -> bool:
+    """True if a show ('2026-12-19', '10:30 AM') has already started (IST). Unparseable -> False."""
+    try:
+        day = datetime.fromisoformat(date_iso)
+        t = datetime.strptime(time_str, "%I:%M %p")
+    except ValueError:
+        return False
+    start = day.replace(hour=t.hour, minute=t.minute, second=0, microsecond=0, tzinfo=IST)
+    return start <= now_ist()
+
+
+def merge_formats(into: dict, more: dict) -> None:
+    """Merge {time: format} maps; two shows at the same time with different formats are both kept."""
+    for t, f in (more or {}).items():
+        if t not in into:
+            into[t] = f
+        elif f and f not in into[t].split(" / "):
+            into[t] = f"{into[t]} / {f}" if into[t] else f
+
+
 def sort_times(times):
     """Sort '10:30 AM'-style strings chronologically, dropping duplicates."""
     def key(t):
@@ -91,6 +111,7 @@ class ShowDay:
     times: list[str]                          # ["10:30 AM", ...]
     url: str                                  # link to the booking page
     time_urls: dict[str, str] = field(default_factory=dict)  # optional per-show deep links
+    formats: dict[str, str] = field(default_factory=dict)    # optional {"10:30 AM": "IMAX 3D"}
 
 
 @dataclass

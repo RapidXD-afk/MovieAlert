@@ -24,7 +24,8 @@ DB_PATH = os.getenv("DB_PATH", "alerts.db")
 _lock = threading.RLock()
 _store = None
 _subs = {}        # id -> dict(id, user_id, movie_id, movie_title, cinema_id, cinema_name)
-_notified = set()  # (user_id, movie_id, cinema_id, show_date, source)
+_notified = {}    # (user_id, movie_id, cinema_id, show_date, source) -> set of show times already
+                  # alerted, or None for rows saved by an older version (times unknown)
 
 _PG_SCHEMA = """
 CREATE TABLE IF NOT EXISTS subscriptions (
@@ -42,6 +43,7 @@ CREATE TABLE IF NOT EXISTS notified (
     cinema_id TEXT NOT NULL,
     show_date TEXT NOT NULL,
     source TEXT NOT NULL,
+    times TEXT,
     PRIMARY KEY (user_id, movie_id, cinema_id, show_date, source)
 );
 """
@@ -62,11 +64,22 @@ CREATE TABLE IF NOT EXISTS notified (
     cinema_id TEXT NOT NULL,
     show_date TEXT NOT NULL,
     source TEXT NOT NULL,
+    times TEXT,
     PRIMARY KEY (user_id, movie_id, cinema_id, show_date, source)
 );
 """
 
 _SUB_COLS = ("id", "user_id", "movie_id", "movie_title", "cinema_id", "cinema_name")
+
+
+def _pack(times):
+    return None if times is None else "|".join(sorted(times))
+
+
+def _unpack(text):
+    if text is None:
+        return None
+    return set(text.split("|")) if text else set()
 
 
 # --------------------------------------------------------------------------- #
@@ -84,12 +97,15 @@ class SqliteStore:
         os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
         with closing(self._conn()) as c, c:
             c.executescript(_SQLITE_SCHEMA)
+            cols = {r[1] for r in c.execute("PRAGMA table_info(notified)")}
+            if "times" not in cols:  # database created by an older version
+                c.execute("ALTER TABLE notified ADD COLUMN times TEXT")
 
     def load(self):
         with closing(self._conn()) as c:
             subs = [dict(r) for r in c.execute("SELECT * FROM subscriptions")]
             notified = [tuple(r) for r in c.execute(
-                "SELECT user_id, movie_id, cinema_id, show_date, source FROM notified")]
+                "SELECT user_id, movie_id, cinema_id, show_date, source, times FROM notified")]
         return subs, notified
 
     def insert_sub(self, user_id, movie_id, movie_title, cinema_id, cinema_name):
@@ -115,9 +131,12 @@ class SqliteStore:
             c.execute("DELETE FROM subscriptions WHERE user_id=?", (user_id,))
             c.execute("DELETE FROM notified WHERE user_id=?", (user_id,))
 
-    def insert_notified(self, key):
+    def insert_notified(self, key, times):
         with closing(self._conn()) as c, c:
-            c.execute("INSERT OR IGNORE INTO notified VALUES (?,?,?,?,?)", key)
+            c.execute(
+                "INSERT INTO notified (user_id, movie_id, cinema_id, show_date, source, times) "
+                "VALUES (?,?,?,?,?,?) ON CONFLICT (user_id, movie_id, cinema_id, show_date, source) "
+                "DO UPDATE SET times = COALESCE(excluded.times, notified.times)", (*key, _pack(times)))
 
 
 class PostgresStore:
@@ -167,12 +186,14 @@ class PostgresStore:
         for stmt in _PG_SCHEMA.split(";"):
             if stmt.strip():
                 self._run(stmt)
+        # database created by an older version
+        self._run("ALTER TABLE notified ADD COLUMN IF NOT EXISTS times TEXT")
 
     def load(self):
         rows = self._run("SELECT " + ", ".join(_SUB_COLS) + " FROM subscriptions", fetch=True)
         subs = [dict(zip(_SUB_COLS, r)) for r in rows]
         notified = [tuple(r) for r in self._run(
-            "SELECT user_id, movie_id, cinema_id, show_date, source FROM notified", fetch=True)]
+            "SELECT user_id, movie_id, cinema_id, show_date, source, times FROM notified", fetch=True)]
         return subs, notified
 
     def insert_sub(self, user_id, movie_id, movie_title, cinema_id, cinema_name):
@@ -193,10 +214,11 @@ class PostgresStore:
         self._run("DELETE FROM subscriptions WHERE user_id=%s", (user_id,))
         self._run("DELETE FROM notified WHERE user_id=%s", (user_id,))
 
-    def insert_notified(self, key):
+    def insert_notified(self, key, times):
         self._run(
-            "INSERT INTO notified (user_id, movie_id, cinema_id, show_date, source) "
-            "VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING", key,
+            "INSERT INTO notified (user_id, movie_id, cinema_id, show_date, source, times) "
+            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (user_id, movie_id, cinema_id, show_date, source) "
+            "DO UPDATE SET times = COALESCE(EXCLUDED.times, notified.times)", (*key, _pack(times)),
         )
 
 
@@ -217,7 +239,8 @@ def init_db():
         _notified.clear()
         for s in subs:
             _subs[s["id"]] = dict(s)
-        _notified.update(tuple(n) for n in notified)
+        for n in notified:
+            _notified[tuple(n[:5])] = _unpack(n[5])
     log.info("Storage: %s (%d subscriptions, %d sent alerts loaded)", _store.name, len(_subs), len(_notified))
 
 
@@ -272,7 +295,8 @@ def remove_user(user_id):
         _store.delete_user(user_id)
         for sid in [i for i, s in _subs.items() if s["user_id"] == user_id]:
             del _subs[sid]
-        _notified.difference_update({k for k in _notified if k[0] == user_id})
+        for k in [k for k in _notified if k[0] == user_id]:
+            del _notified[k]
 
 
 def all_subscriptions():
@@ -285,11 +309,21 @@ def was_notified(user_id, movie_id, cinema_id, show_date, source):
         return (user_id, movie_id, cinema_id, show_date, source) in _notified
 
 
-def mark_notified(user_id, movie_id, cinema_id, show_date, source):
+def seen_times(user_id, movie_id, cinema_id, show_date, source):
+    """Show times already included in an alert for this key; None if unknown (row from an older version)."""
+    with _lock:
+        t = _notified.get((user_id, movie_id, cinema_id, show_date, source))
+        return None if t is None else set(t)
+
+
+def mark_notified(user_id, movie_id, cinema_id, show_date, source, times=None):
+    """Record that an alert (or a silent baseline) covered these show times. times=None keeps what is known."""
     key = (user_id, movie_id, cinema_id, show_date, source)
     with _lock:
-        _notified.add(key)  # in memory first: never re-send within this run, even if the DB is down
+        known = _notified.get(key)
+        merged = known if times is None else (known or set()) | set(times)
+        _notified[key] = merged  # in memory first: never re-send within this run, even if the DB is down
     try:
-        _store.insert_notified(key)
+        _store.insert_notified(key, merged)
     except Exception:  # noqa: BLE001
         log.exception("could not save sent-alert marker %s (may re-alert after a restart)", key)
